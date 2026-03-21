@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:8080
+@activeCardId = aaaaaaaa-1111-1111-1111-111111111111
+@inactiveCardId = bbbbbbbb-2222-2222-2222-222222222222
+@lowLimitCardId = cccccccc-3333-3333-3333-333333333333
+
+### Health check
+GET {{baseUrl}}/api/v1/health
+
+### Authorize a debit transaction
+POST {{baseUrl}}/api/v1/transactions/authorize
+Content-Type: application/json
+
+{
+  "cardId": "{{activeCardId}}",
+  "reference": "AUTH-HTTP-1001",
+  "merchantName": "Local Market",
+  "amount": 89.90,
+  "transactionType": "DEBIT"
+}
+
+### Authorize a credit transaction
+POST {{baseUrl}}/api/v1/transactions/authorize
+Content-Type: application/json
+
+{
+  "cardId": "{{activeCardId}}",
+  "reference": "AUTH-HTTP-1002",
+  "merchantName": "Online Electronics",
+  "amount": 150.00,
+  "transactionType": "CREDIT"
+}
+
+### Try an authorization with an inactive card
+POST {{baseUrl}}/api/v1/transactions/authorize
+Content-Type: application/json
+
+{
+  "cardId": "{{inactiveCardId}}",
+  "reference": "AUTH-HTTP-1003",
+  "merchantName": "Fuel Station",
+  "amount": 60.00,
+  "transactionType": "CREDIT"
+}
+
+### Try an authorization with insufficient limit
+POST {{baseUrl}}/api/v1/transactions/authorize
+Content-Type: application/json
+
+{
+  "cardId": "{{lowLimitCardId}}",
+  "reference": "AUTH-HTTP-1004",
+  "merchantName": "Airline Tickets",
+  "amount": 180.00,
+  "transactionType": "CREDIT"
+}
+
+### Get all transactions
+GET {{baseUrl}}/api/v1/transactions
+
+### Get transactions filtered by card and period
+GET {{baseUrl}}/api/v1/transactions?cardId={{activeCardId}}&startDate=2026-03-01T00:00:00Z&endDate=2026-03-31T23:59:59Z
+
+### Get card transaction history
+GET {{baseUrl}}/api/v1/cards/{{activeCardId}}/transactions
+
+### Get a transaction by id
+# Replace the id below with a value returned by the authorization endpoint.
+GET {{baseUrl}}/api/v1/transactions/00000000-0000-0000-0000-000000000000
+
