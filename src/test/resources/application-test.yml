@@ -1,4 +1,6 @@
 spring:
+  main:
+    banner-mode: off
   datasource:
     url: jdbc:h2:mem:cardtransactions;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
     driver-class-name: org.h2.Driver
@@ -24,4 +26,4 @@ app:
 logging:
   level:
     root: INFO
-    com.portfolio.cardtransactions: INFO
+    com.portfolio.cardtransactions: ERROR
