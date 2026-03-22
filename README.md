@@ -1,20 +1,20 @@
 # Card Transactions Service
 
-Backend service that simulates card transaction authorization and transaction history in a financial context. The project was built to demonstrate practical backend skills with Java and Spring Boot while keeping the architecture clear, realistic, and easy to evolve.
+Full-stack portfolio project that simulates a card transaction platform in a financial context. The backend is responsible for authorization, validation, transaction history, and event traceability, while the Angular frontend offers a clean interface to exercise the main flows end to end.
 
 ## Business Context
 
-When a card transaction reaches a payment system, the backend needs to answer a simple but important question: can this transaction be approved right now?
+When a card transaction reaches a payment system, the platform needs to answer one critical question quickly and reliably: should this transaction be approved right now?
 
-This project models that decision flow for debit and credit operations:
+This project models that decision flow with a practical scope:
 
-- debit transactions validate the account balance
-- credit transactions validate the card available limit
+- debit transactions validate available account balance
+- credit transactions validate available card limit
 - inactive cards are rejected
 - declined attempts are still persisted for auditability
-- every relevant authorization attempt creates an event log in MongoDB
+- every relevant authorization attempt creates an event log for traceability
 
-The result is a portfolio project that fits well for Java backend roles in fintech, banking, payments, or transaction-heavy systems.
+The result is a realistic portfolio piece for Java backend roles in fintech, banking, payments, or transaction-heavy systems, now complemented by a lightweight Angular UI for demonstration.
 
 ## Recruiter Snapshot
 
@@ -27,46 +27,54 @@ This repository demonstrates:
 - PostgreSQL
 - MongoDB
 - Flyway migrations
+- Angular 20
 - Docker and Docker Compose
 - Unit tests with JUnit and Mockito
 - Integration tests with H2 and MockMvc
 - Clean Code and practical SOLID decisions
 - Backend architecture with clear separation of responsibilities
 
-## Main Features
+## What The System Does
 
-- Transaction authorization with clear business rules
-- Transaction history queries by card and by period
-- Detailed transaction lookup by identifier
-- Validation of account balance and card available limit
-- Centralized exception handling and payload validation
-- Event log persistence for traceability
-- Dockerized local environment
-- Demo seed data for quick local testing
+- authorizes debit and credit transactions using explicit business rules
+- validates active card status, account balance, and available card limit
+- stores transaction history with status, amount, reference, type, and failure reason
+- persists traceability events in MongoDB
+- exposes REST endpoints for authorization, history, and health checks
+- offers an Angular dashboard to visualize status, run authorizations, and inspect history
 
 ## Architecture Overview
 
-The project uses a single Spring Boot service with modular boundaries inspired by microservice design. It keeps the codebase simple enough for a portfolio project while separating concerns in a professional way.
+The project keeps the backend as a single Spring Boot service with modular boundaries inspired by microservices. This preserves clarity for a portfolio repository without adding unnecessary distributed-system complexity.
 
 ```text
-Client
-  -> REST Controllers
-      -> Transaction Service
-          -> PostgreSQL (cards, accounts, transactions)
-          -> MongoDB (transaction event logs)
+Angular Frontend
+  -> REST API
+      -> Spring Boot Application
+          -> Service Layer
+              -> PostgreSQL (accounts, cards, transactions)
+              -> MongoDB (transaction event logs)
 ```
 
-### Layers
+### Backend Layers
 
-- `controller`: REST endpoints and HTTP request handling
-- `service`: business rules, transaction orchestration, and validation flow
-- `repository`: data access for PostgreSQL and MongoDB
-- `domain`: entities, documents, and enums
-- `dto`: input and output contracts
-- `exception`: custom exceptions and global error handling
-- `mapper`: conversion from domain objects to API responses
+- `controller`: HTTP entry points and request handling
+- `service`: business rules, orchestration, and transaction flow
+- `repository`: access to relational and document storage
+- `domain`: JPA entities, Mongo documents, and enums
+- `dto`: request and response contracts
+- `exception`: custom exceptions and centralized error handling
+- `mapper`: conversion between domain and API responses
+
+### Frontend Scope
+
+- `dashboard`: API health and recent transaction overview
+- `authorize`: transaction submission form with backend feedback
+- `transactions`: history filters and transaction details
 
 ## Technologies
+
+### Backend
 
 - Java 21
 - Spring Boot 3.3
@@ -77,11 +85,23 @@ Client
 - MongoDB
 - Flyway
 - Maven Wrapper
+
+### Frontend
+
+- Angular 20
+- TypeScript
+- SCSS
+- Angular HttpClient
+- Reactive Forms
+
+### Quality And Tooling
+
 - JUnit 5
 - Mockito
 - H2 Database
 - Docker
 - Docker Compose
+- Git and GitHub workflow
 
 ## Project Structure
 
@@ -90,6 +110,13 @@ card-transactions-service
 ├── docs
 │   ├── api-examples.http
 │   └── git-roadmap.md
+├── frontend
+│   ├── src/app
+│   │   ├── core
+│   │   └── features
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── package.json
 ├── src
 │   ├── main
 │   │   ├── java/com/portfolio/cardtransactions
@@ -115,10 +142,11 @@ card-transactions-service
 
 ### Folder Notes
 
-- `db/migration`: SQL scripts managed by Flyway
-- `service/event`: MongoDB event publishing abstraction used for traceability
-- `docs/api-examples.http`: ready-to-run HTTP examples for local testing
-- `docs/git-roadmap.md`: branch and commit strategy used for this project
+- `docs/api-examples.http`: ready-to-run HTTP examples for the REST API
+- `docs/git-roadmap.md`: branch and commit strategy used in the project
+- `frontend/src/app/core`: frontend models and API services
+- `frontend/src/app/features`: dashboard, authorization, and history screens
+- `src/main/resources/db/migration`: Flyway schema and seed data
 
 ## Domain Model
 
@@ -129,7 +157,7 @@ The current domain covers the core objects needed for a realistic authorization 
 - `Transaction`: stores authorization attempts, status, type, amount, merchant, reference, and failure reason
 - `TransactionStatus`: `APPROVED` or `DECLINED`
 - `TransactionType`: `DEBIT` or `CREDIT`
-- `TransactionEventLog`: MongoDB document used for event traceability
+- `TransactionEventLog`: MongoDB document used for traceability
 
 ## Demo Seed Data
 
@@ -146,12 +174,14 @@ Flyway inserts a small dataset automatically for local exploration:
 ### Prerequisites
 
 - Java 21
-- Docker optional, if you want to start the databases quickly
-- PostgreSQL and MongoDB available locally if you run the application outside Docker
+- Node.js 20 LTS or 22 LTS
+- npm 10+
+- Docker optional, if you want to start databases quickly
+- PostgreSQL and MongoDB available locally if you run the backend outside Docker
 
-### Environment Variables
+### Backend Environment Variables
 
-The application already has sensible defaults for local development:
+The backend already has sensible defaults for local development:
 
 - `DB_URL=jdbc:postgresql://localhost:5432/card_transactions`
 - `DB_USERNAME=card_user`
@@ -165,13 +195,21 @@ The application already has sensible defaults for local development:
 docker compose up -d postgres mongodb
 ```
 
-### Run The Application
+### Run The Backend
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-Flyway runs automatically on startup and creates the schema plus the demo dataset.
+### Run The Angular Frontend
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+The UI runs on `http://localhost:4200` and proxies `/api` requests to the backend on `http://localhost:8080`.
 
 ## How To Run With Docker
 
@@ -181,21 +219,34 @@ docker compose up --build
 
 Services started by the compose file:
 
-- application on `http://localhost:8080`
+- frontend on `http://localhost:4200`
+- backend API on `http://localhost:8080`
 - PostgreSQL on `localhost:5432`
 - MongoDB on `localhost:27017`
 
+The frontend container serves the Angular build through Nginx and forwards `/api` requests to the Spring Boot service.
+
 ## Running Tests
+
+### Backend Tests
 
 ```bash
 ./mvnw test
 ```
 
+### Frontend Build Validation
+
+```bash
+cd frontend
+npm run build
+```
+
 ### Test Scope
 
-- unit tests validate the authorization rules with Mockito
+- unit tests validate the transaction authorization rules with Mockito
 - integration tests validate the REST API with MockMvc and H2
-- MongoDB is disabled in the test profile so the integration suite stays focused on the main business flow
+- frontend build validation confirms the Angular application compiles correctly
+- MongoDB is disabled in the backend test profile so the integration suite stays focused on the main business flow
 
 ## Main Endpoints
 
@@ -255,64 +306,52 @@ Content-Type: application/json
 }
 ```
 
-## Business Rules
+## Frontend Experience
 
-- a transaction can only be authorized when the card status is `ACTIVE`
-- debit transactions use the account balance for validation
-- credit transactions use the card available limit for validation
-- every transaction stores amount, type, status, reference, merchant, and timestamp
-- failed transactions persist the failure reason
-- relevant authorization attempts generate an event log in MongoDB
-- transaction history can be queried globally, by card, and by time period
+The Angular application was designed to support the same manual checks a reviewer would likely perform when opening the repository for the first time:
+
+- overview page with backend health and latest transactions
+- authorization page connected directly to the API
+- transaction history page with filters and detail inspection
+- demo cards visible in the sidebar for quick scenario selection
+
+This keeps the project useful for both technical reviewers and non-technical stakeholders who prefer a visual walkthrough over direct API calls.
 
 ## Technical Decisions
 
-- PostgreSQL is used for transactional data because the core entities need strong consistency.
-- MongoDB is used for event logs because the log structure is flexible and fits traceability scenarios well.
-- Declined authorizations are persisted, not ignored, to preserve audit history.
-- Business rule violations return `422 Unprocessable Entity` and include a `transactionId` when an attempt was persisted.
-- Event logging is best effort so a temporary logging issue does not block transaction authorization.
-- H2 is used only in tests to keep integration feedback fast and easy to run locally.
-- The project stays as a single service, but the package organization leaves room for future extraction by context.
+- **Single backend service with modular boundaries**: keeps the code easy to understand while still showing separation of responsibilities.
+- **PostgreSQL + MongoDB**: relational data remains transactional, while event logs stay isolated in a document store.
+- **Flyway for schema and seed control**: makes the local environment reproducible and easy to review.
+- **Angular as a thin client**: the UI demonstrates consumption of the REST API without moving business rules away from the backend.
+- **Relative `/api` calls in the frontend**: simplifies local development with a proxy and production usage with Nginx.
+- **Docker Compose for the full stack**: helps reviewers run the project quickly with minimal setup.
 
-## Error Handling
+## What This Project Demonstrates
 
-The API includes:
-
-- Bean Validation for request payloads
-- custom exceptions for business and resource errors
-- a global exception handler for consistent error responses
-- meaningful error codes such as `CARD_INACTIVE` and `INSUFFICIENT_LIMIT`
-
-## Flyway Migrations
-
-Flyway is enabled by default and runs automatically on application startup.
-
-Main scripts:
-
-- `V1__create_transaction_schema.sql`
-- `V2__seed_demo_data.sql`
-
-If you need to recreate the environment from scratch, remove the existing local volumes or database and start the application again.
-
-## What I Learned
-
-- how to model a financial authorization flow without overengineering the service
-- how to separate transactional persistence from event logging in a practical way
-- how to design API responses that work for both success and business decline scenarios
-- how to combine unit tests and integration tests to validate business rules and API behavior
-- how to keep a project portfolio-friendly by balancing code quality, realism, and simplicity
+- Java with practical object modeling and service orchestration
+- Spring Boot for REST API development
+- JPA repositories and relational persistence
+- PostgreSQL modeling for transaction data
+- MongoDB usage for operational event logs
+- Angular integration with backend APIs
+- Dockerized local environment
+- Automated testing for service and API flows
+- Clean Code and moderate SOLID application
+- Clear backend package organization
 
 ## Next Steps
 
-- add idempotency support for repeated authorization references
-- introduce pagination for large transaction histories
-- publish events asynchronously with a queue for higher resilience
-- add observability with metrics and structured logs
-- create endpoints to inspect event logs for operational use
-- add authentication and authorization for protected access
+- add authentication and role-based access to the frontend
+- introduce pagination for transaction history
+- add frontend unit tests for the main screens
+- publish structured domain events to a message broker
+- add metrics and observability with Prometheus and Grafana
+- create CI workflows for build, test, and image validation
 
-## Git Workflow
+## Key Learnings
 
-The branch and commit strategy used for this project is documented in [docs/git-roadmap.md](/home/nicolas/dev/card-transactions-service/docs/git-roadmap.md).
-
+- clear business rules matter more than complex architecture in financial backends
+- traceability becomes more valuable when both successful and failed attempts are stored consistently
+- a simple frontend can make a backend portfolio project easier to understand during reviews
+- Docker and seed data significantly improve the first-run experience for recruiters and peers
+- incremental branches and small commits make the project history easier to explain in interviews
