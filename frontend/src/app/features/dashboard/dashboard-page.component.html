@@ -1,0 +1,124 @@
+<div class="page-grid">
+  <section class="panel hero-panel">
+    <div>
+      <p class="eyebrow">Service Overview</p>
+      <h3>Operational snapshot for the card transaction flow</h3>
+      <p class="hero-copy">
+        This screen helps visualize the health of the backend service and the latest authorization
+        activity generated during manual tests.
+      </p>
+    </div>
+
+    @if (loading()) {
+      <p class="muted">Loading latest service data...</p>
+    } @else if (errorMessage()) {
+      <div class="callout callout-danger">
+        <strong>Connection issue</strong>
+        <p>{{ errorMessage() }}</p>
+      </div>
+    } @else {
+      <div class="health-card" [class.health-card--up]="health()?.status === 'UP'">
+        <span class="status-dot"></span>
+        <div>
+          <strong>{{ health()?.service }}</strong>
+          <p>
+            Status {{ health()?.status }} • Last check
+            {{ health()?.timestamp | date: 'dd/MM/yyyy HH:mm:ss' }}
+          </p>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="summary-grid">
+    <article class="summary-card">
+      <span class="eyebrow">Transactions</span>
+      <strong>{{ stats().totalTransactions }}</strong>
+      <p class="muted">Authorizations stored in the current environment.</p>
+    </article>
+
+    <article class="summary-card">
+      <span class="eyebrow">Approved</span>
+      <strong>{{ stats().approvedCount }}</strong>
+      <p class="muted">Successfully authorized operations.</p>
+    </article>
+
+    <article class="summary-card">
+      <span class="eyebrow">Declined</span>
+      <strong>{{ stats().declinedCount }}</strong>
+      <p class="muted">Attempts rejected by business rules.</p>
+    </article>
+
+    <article class="summary-card">
+      <span class="eyebrow">Approved Volume</span>
+      <strong>{{ stats().approvedAmount | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+      <p class="muted">Total amount approved across all recorded transactions.</p>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Recent Activity</p>
+          <h3>Latest transaction history</h3>
+        </div>
+        <a class="text-link" routerLink="/transactions">Open full history</a>
+      </div>
+
+      @if (!recentTransactions().length) {
+        <div class="empty-state">
+          No transactions were found yet. Create an authorization to see the dashboard populated.
+        </div>
+      } @else {
+        <div class="table-like">
+          @for (transaction of recentTransactions(); track transaction.id) {
+            <div class="table-row">
+              <div>
+                <strong>{{ transaction.merchantName }}</strong>
+                <p class="muted">{{ transaction.reference }}</p>
+              </div>
+              <span [class]="typeClass(transaction.transactionType)">
+                {{ transaction.transactionType }}
+              </span>
+              <strong>{{ transaction.amount | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+              <span [class]="badgeClass(transaction.transactionStatus)">
+                {{ transaction.transactionStatus }}
+              </span>
+              <span class="muted">{{ transaction.createdAt | date: 'dd/MM HH:mm' }}</span>
+            </div>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="panel quick-actions">
+      <p class="eyebrow">Quick Paths</p>
+      <h3>Suggested validation flow</h3>
+      <p class="muted">
+        Use the Angular interface to simulate the same backend scenarios already documented in the
+        portfolio project.
+      </p>
+
+      <div class="steps">
+        <div>
+          <strong>1. Create an authorization</strong>
+          <p>Use the active demo card to generate an approved debit or credit transaction.</p>
+        </div>
+        <div>
+          <strong>2. Trigger a business decline</strong>
+          <p>Test the inactive card or the low-limit card to validate error handling.</p>
+        </div>
+        <div>
+          <strong>3. Review the history</strong>
+          <p>Open the transaction list and inspect a transaction in detail by its identifier.</p>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <a class="btn btn-primary" routerLink="/authorize">Open authorization screen</a>
+        <a class="btn btn-secondary" routerLink="/transactions">Review transaction history</a>
+      </div>
+    </article>
+  </section>
+</div>

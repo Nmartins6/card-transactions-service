@@ -1,0 +1,71 @@
+.history-header h3,
+.detail-panel h3 {
+  margin: 0.35rem 0 0.5rem;
+}
+
+.history-layout {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.85fr);
+  align-items: start;
+}
+
+.table-row--history {
+  grid-template-columns: 1.4fr 0.85fr 0.9fr 0.85fr auto;
+}
+
+.detail-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.detail-list div {
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(18, 52, 59, 0.08);
+}
+
+.detail-list dt,
+.detail-list dd {
+  margin: 0;
+}
+
+.detail-list dt {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.detail-list dd {
+  margin-top: 0.35rem;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.callout {
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+}
+
+.callout strong,
+.callout p {
+  margin: 0;
+}
+
+.callout p {
+  margin-top: 0.35rem;
+}
+
+.callout-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@media (max-width: 1080px) {
+  .history-layout {
+    grid-template-columns: 1fr;
+  }
+}

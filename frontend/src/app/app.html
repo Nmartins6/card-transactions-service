@@ -1,0 +1,56 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand-block">
+      <p class="eyebrow">Angular Frontend</p>
+      <h1>Card Transactions Desk</h1>
+      <p class="sidebar-copy">
+        Interface de acompanhamento e autorização para o serviço de transações de cartão.
+      </p>
+    </div>
+
+    <nav class="nav-list">
+      @for (item of navigation; track item.path) {
+        <a
+          class="nav-link"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <section class="demo-panel">
+      <p class="eyebrow">Demo Cards</p>
+
+      @for (card of demoCards; track card.id) {
+        <article class="demo-card">
+          <div class="demo-card__header">
+            <span>{{ card.label }}</span>
+            <span class="demo-card__tone" [class.is-alert]="card.tone === 'alert'">
+              {{ card.toneLabel }}
+            </span>
+          </div>
+          <p class="demo-card__id">{{ card.id }}</p>
+          <p class="demo-card__meta">{{ card.description }}</p>
+        </article>
+      }
+    </section>
+  </aside>
+
+  <main class="content-area">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Portfolio Project</p>
+        <h2>Financial flow simulation with Angular + Spring Boot</h2>
+      </div>
+      <a class="topbar-link" routerLink="/authorize">New authorization</a>
+    </header>
+
+    <section class="page-frame">
+      <router-outlet />
+    </section>
+  </main>
+</div>
+

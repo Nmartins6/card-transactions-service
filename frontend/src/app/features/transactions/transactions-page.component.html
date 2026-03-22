@@ -1,0 +1,143 @@
+<div class="page-grid history-page">
+  <section class="panel">
+    <div class="history-header">
+      <div>
+        <p class="eyebrow">Transaction History</p>
+        <h3>Search recorded authorizations</h3>
+        <p class="muted">
+          Filter by card and period, then open a transaction to inspect its detailed payload.
+        </p>
+      </div>
+    </div>
+
+    <form class="field-grid" [formGroup]="filtersForm" (ngSubmit)="loadTransactions()">
+      <div class="field-row">
+        <div class="field">
+          <label for="cardId">Card ID</label>
+          <input id="cardId" type="text" formControlName="cardId" />
+        </div>
+
+        <div class="field">
+          <label for="startDate">Start date</label>
+          <input id="startDate" type="date" formControlName="startDate" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="endDate">End date</label>
+          <input id="endDate" type="date" formControlName="endDate" />
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Loading...' : 'Apply filters' }}
+        </button>
+        <button class="btn btn-secondary" type="button" (click)="clearFilters()">Clear filters</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="history-layout">
+    <article class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Results</p>
+          <h3>{{ transactions().length }} transaction(s)</h3>
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="callout callout-danger">
+          <strong>Request failed</strong>
+          <p>{{ errorMessage() }}</p>
+        </div>
+      } @else if (!transactions().length && !loading()) {
+        <div class="empty-state">
+          No transactions matched the selected filters.
+        </div>
+      } @else {
+        <div class="table-like">
+          @for (transaction of transactions(); track transaction.id) {
+            <div class="table-row table-row--history">
+              <div>
+                <strong>{{ transaction.merchantName }}</strong>
+                <p class="muted">{{ transaction.reference }}</p>
+              </div>
+              <span [class]="typeClass(transaction.transactionType)">
+                {{ transaction.transactionType }}
+              </span>
+              <strong>{{ transaction.amount | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+              <span [class]="badgeClass(transaction.transactionStatus)">
+                {{ transaction.transactionStatus }}
+              </span>
+              <button type="button" (click)="openDetails(transaction.id)">View details</button>
+            </div>
+          }
+        </div>
+      }
+    </article>
+
+    <aside class="panel detail-panel">
+      <p class="eyebrow">Transaction Details</p>
+
+      @if (detailLoading()) {
+        <p class="muted">Loading transaction details...</p>
+      } @else if (detailError()) {
+        <div class="callout callout-danger">
+          <strong>{{ detailError()?.errorCode }}</strong>
+          <p>{{ detailError()?.message }}</p>
+        </div>
+      } @else if (selectedTransaction()) {
+        <h3>{{ selectedTransaction()?.merchantName }}</h3>
+        <dl class="detail-list">
+          <div>
+            <dt>ID</dt>
+            <dd>{{ selectedTransaction()?.id }}</dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd>{{ selectedTransaction()?.reference }}</dd>
+          </div>
+          <div>
+            <dt>Card</dt>
+            <dd>{{ selectedTransaction()?.cardNumberMask }}</dd>
+          </div>
+          <div>
+            <dt>Card ID</dt>
+            <dd>{{ selectedTransaction()?.cardId }}</dd>
+          </div>
+          <div>
+            <dt>Account ID</dt>
+            <dd>{{ selectedTransaction()?.accountId }}</dd>
+          </div>
+          <div>
+            <dt>Amount</dt>
+            <dd>{{ selectedTransaction()?.amount | currency: 'BRL' : 'symbol' : '1.2-2' }}</dd>
+          </div>
+          <div>
+            <dt>Type</dt>
+            <dd>{{ selectedTransaction()?.transactionType }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{{ selectedTransaction()?.transactionStatus }}</dd>
+          </div>
+          <div>
+            <dt>Failure reason</dt>
+            <dd>{{ selectedTransaction()?.failureReason ?? 'Not applicable' }}</dd>
+          </div>
+          <div>
+            <dt>Created at</dt>
+            <dd>{{ selectedTransaction()?.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}</dd>
+          </div>
+        </dl>
+      } @else {
+        <div class="empty-state">
+          Select a transaction from the list to inspect its detailed information.
+        </div>
+      }
+    </aside>
+  </section>
+</div>

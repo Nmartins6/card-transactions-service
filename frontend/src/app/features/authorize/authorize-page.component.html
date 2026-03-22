@@ -1,0 +1,162 @@
+<div class="page-grid">
+  <section class="panel page-header">
+    <div>
+      <p class="eyebrow">Transaction Authorization</p>
+      <h3>Submit a debit or credit transaction</h3>
+      <p class="muted">
+        The form below calls the Spring Boot authorization endpoint and shows the approved or
+        declined response exactly as the backend returns it.
+      </p>
+    </div>
+
+    <div class="demo-actions">
+      @for (card of demoCards; track card.id) {
+        <button class="demo-chip" type="button" (click)="loadDemoCard(card.id)">
+          {{ card.label }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="form-layout">
+    <article class="panel">
+      <form class="field-grid" [formGroup]="authorizationForm" (ngSubmit)="submitAuthorization()">
+        <div class="field">
+          <label for="cardId">Card ID</label>
+          <input id="cardId" type="text" formControlName="cardId" />
+          @if (hasError('cardId')) {
+            <small>{{ fieldError('cardId') }}</small>
+          }
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="reference">Reference</label>
+            <input id="reference" type="text" formControlName="reference" />
+            @if (hasError('reference')) {
+              <small>{{ fieldError('reference') }}</small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="transactionType">Transaction type</label>
+            <select id="transactionType" formControlName="transactionType">
+              @for (type of transactionTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="merchantName">Merchant name</label>
+            <input id="merchantName" type="text" formControlName="merchantName" />
+            @if (hasError('merchantName')) {
+              <small>{{ fieldError('merchantName') }}</small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input id="amount" type="number" min="0.01" step="0.01" formControlName="amount" />
+            @if (hasError('amount')) {
+              <small>{{ fieldError('amount') }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Submitting...' : 'Authorize transaction' }}
+          </button>
+          <button class="btn btn-secondary" type="button" (click)="resetForm()">Reset form</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="result-column">
+      <section class="panel">
+        <p class="eyebrow">Expected Scenarios</p>
+        <div class="scenario-list">
+          <div>
+            <strong>Approved flow</strong>
+            <p>Use the active card with a valid amount to receive HTTP 201 and status APPROVED.</p>
+          </div>
+          <div>
+            <strong>Inactive card</strong>
+            <p>Use the inactive card to trigger a business decline with error code CARD_INACTIVE.</p>
+          </div>
+          <div>
+            <strong>Insufficient limit</strong>
+            <p>Use the low-limit card with a higher credit amount to test rejection handling.</p>
+          </div>
+        </div>
+      </section>
+
+      @if (response()) {
+        <section class="panel feedback-card feedback-card--success">
+          <p class="eyebrow">Authorization Result</p>
+          <h3>Transaction approved</h3>
+          <dl class="detail-list">
+            <div>
+              <dt>Transaction ID</dt>
+              <dd>{{ response()?.transactionId }}</dd>
+            </div>
+            <div>
+              <dt>Reference</dt>
+              <dd>{{ response()?.reference }}</dd>
+            </div>
+            <div>
+              <dt>Amount</dt>
+              <dd>{{ response()?.amount | currency: 'BRL' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+            <div>
+              <dt>Available balance</dt>
+              <dd>{{ response()?.availableBalance | currency: 'BRL' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+            <div>
+              <dt>Available limit</dt>
+              <dd>{{ response()?.availableLimit | currency: 'BRL' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+            <div>
+              <dt>Created at</dt>
+              <dd>{{ response()?.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}</dd>
+            </div>
+          </dl>
+        </section>
+      }
+
+      @if (errorResponse()) {
+        <section class="panel feedback-card feedback-card--error">
+          <p class="eyebrow">Backend Error</p>
+          <h3>{{ errorResponse()?.errorCode }}</h3>
+          <p class="muted">{{ errorResponse()?.message }}</p>
+
+          <dl class="detail-list">
+            <div>
+              <dt>Status</dt>
+              <dd>{{ errorResponse()?.status }}</dd>
+            </div>
+            <div>
+              <dt>Path</dt>
+              <dd>{{ errorResponse()?.path }}</dd>
+            </div>
+            <div>
+              <dt>Transaction ID</dt>
+              <dd>{{ errorResponse()?.transactionId ?? 'Not generated' }}</dd>
+            </div>
+          </dl>
+
+          @if (errorResponse()?.fieldErrors?.length) {
+            <div class="validation-list">
+              @for (fieldError of errorResponse()!.fieldErrors; track fieldError.field) {
+                <p><strong>{{ fieldError.field }}:</strong> {{ fieldError.message }}</p>
+              }
+            </div>
+          }
+        </section>
+      }
+    </article>
+  </section>
+</div>
